@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<defs><style>.bg{fill:#101b18}.panel{fill:#1d2d27;stroke:#78957e;stroke-width:2}.title{font:700 34px Arial;fill:#f1f5ef}.h{font:700 23px Arial;fill:#f1f5ef}.t{font:18px Arial;fill:#d7e2d8}.s{font:15px Arial;fill:#c0d1c2}.line{stroke:#b4c9a9;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow{fill:#b4c9a9}</style>
+<marker id="a" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path class="arrow" d="M0,0 L10,4 L0,8 z"/></marker></defs>
+<rect class="bg" width="1200" height="720"/>
+<text x="600" y="56" text-anchor="middle" class="title">MC MazeBot — System Architecture</text>
+<rect class="panel" x="55" y="150" width="285" height="410" rx="22"/>
+<text x="197" y="195" text-anchor="middle" class="h">SENSING</text>
+<text x="92" y="255" class="t">• 4-channel IR array</text><text x="112" y="284" class="s">Line detection / PID</text>
+<text x="92" y="342" class="t">• Left IR sensor</text><text x="112" y="371" class="s">Wall / opening detection</text>
+<text x="92" y="429" class="t">• HC-SR04</text><text x="112" y="458" class="s">Front distance measurement</text>
+<rect class="panel" x="445" y="210" width="300" height="300" rx="24"/>
+<text x="595" y="255" text-anchor="middle" class="h">CONTROL</text>
+<text x="595" y="315" text-anchor="middle" class="h">ESP32-S3</text>
+<text x="595" y="360" text-anchor="middle" class="t">Maze state machine</text>
+<text x="595" y="393" text-anchor="middle" class="t">4-sensor PID line follower</text>
+<text x="595" y="426" text-anchor="middle" class="t">Calibration dashboard</text>
+<rect class="panel" x="850" y="150" width="295" height="410" rx="22"/>
+<text x="997" y="195" text-anchor="middle" class="h">ACTUATION</text>
+<text x="997" y="260" text-anchor="middle" class="t">L298N H-bridge</text>
+<path class="line" d="M920 300 H1075"/>
+<text x="997" y="350" text-anchor="middle" class="t">Left TT motor</text>
+<text x="997" y="410" text-anchor="middle" class="t">Right TT motor</text>
+<text x="997" y="500" text-anchor="middle" class="s">Differential drive</text>
+<path class="line" marker-end="url(#a)" d="M340 350 H435"/>
+<path class="line" marker-end="url(#a)" d="M745 350 H840"/>
+<rect class="panel" x="445" y="570" width="300" height="95" rx="18"/>
+<text x="595" y="606" text-anchor="middle" class="h">POWER</text><text x="595" y="637" text-anchor="middle" class="t">2S 18650 battery pack</text>
+<path class="line" d="M595 570 V520"/>
+<text x="600" y="700" text-anchor="middle" class="s">Training mode: local Wi-Fi dashboard · Competition mode: Wi-Fi disabled in firmware</text>
+</svg>

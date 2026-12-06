@@ -1,9 +1,22 @@
 # ESP32-S3 Firmware
 
-The actual project firmware and PlatformIO configuration are in the repository root:
+Download [MC-MazeBot-ESP32S3-source.zip](MC-MazeBot-ESP32S3-source.zip). The archive contains:
 
-- `src/main.cpp` — maze navigation, line following, sensor acquisition and motor control.
-- `src/web_page.h` — embedded local calibration dashboard.
-- `platformio.ini` — ESP32-S3 Arduino framework target.
+- `platformio.ini` — ESP32-S3 PlatformIO target configuration
+- `src/main.cpp` — maze navigation, line following, sensor acquisition and motor control
+- `src/web_page.h` — embedded local calibration dashboard
 
-Build from the root with `pio run`. Upload with `pio run -t upload` and monitor at 115200 baud.
+Extract the archive into a working folder, open it in VS Code with PlatformIO, and build:
+
+```bash
+pio run
+```
+
+Upload and monitor:
+
+```bash
+pio run -t upload
+pio device monitor
+```
+
+Serial monitor speed: **115200 baud**.
