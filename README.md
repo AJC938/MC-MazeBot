@@ -1,74 +1,101 @@
-# MC-MazeBot
+# MC MazeBot — Autonomous Maze & Line-Following Robot
 
-An Arduino-based robot that follows a track through a line maze and chooses branches with a left-hand rule. The project includes firmware, wiring and algorithm diagrams, a printable chassis model, and a small example maze.
+<p align="center">
+  <img src="assets/images/cover.jpg" alt="MC MazeBot presentation cover" width="100%">
+</p>
 
-> **Scope:** This is a complete starter design built from scratch. It targets an Arduino Uno/Nano, three analog reflectance sensors, and a TB6612FNG dual motor driver. It is designed for a high-contrast line maze; it does not map arbitrary wall mazes.
+**Team:** MC · **Category:** Robotics & Embedded Systems · **Controller:** ESP32-S3
 
-## Features
+MC MazeBot is a custom two-wheel differential-drive robot designed and assembled for a university robotics competition. It combines a custom 3D-printed body, embedded motor control, infrared and ultrasonic sensing, autonomous navigation, and a local browser-based calibration dashboard.
 
-- PID-style line tracking with adjustable gains and sensor calibration.
-- Branch decisions in left, straight, right, then U-turn order.
-- Configurable pins, motor polarity, speed, and turn timing.
-- Serial diagnostics for sensor readings and branch choices.
-- OpenSCAD chassis source and project diagrams in `cad/` and `docs/`.
+The firmware provides two separate operating modes: **maze navigation** and **line following**.
 
-## Hardware
+## Robot at a glance
 
-| Part | Suggested component | Notes |
-| --- | --- | --- |
-| Controller | Arduino Uno or Nano | 5 V logic |
-| Sensors | 3-channel analog reflectance array | Left, center, right; mount 5–10 mm above the track |
-| Motor driver | TB6612FNG | Set `STBY` high; do not power motors from the Arduino 5 V pin |
-| Motors | 2 geared DC motors | Match the chassis and battery voltage |
-| Power | Battery pack suited to motors | Join battery and logic grounds |
-| Chassis | `cad/mazebot_chassis.scad` | Open in OpenSCAD; adjust dimensions before printing |
+| Subsystem | Implementation |
+|---|---|
+| Main controller | ESP32-S3 development board |
+| Motor driver | L298N dual H-bridge |
+| Drive | Two TT DC geared motors and wheels |
+| Maze sensing | Front HC-SR04 ultrasonic sensor + left-side digital IR sensor |
+| Line sensing | Four-channel digital IR array (YL-70) |
+| Battery | Two 18650 cells in series (2S) |
+| Mechanical design | Custom 3D-printed chassis and battery holder |
+| Firmware | C++ · Arduino framework · PlatformIO |
 
-See [the wiring diagram](docs/wiring.svg) before connecting hardware.
+## Navigation modes
 
-## Wiring
+### Maze navigation — left-priority wall following
 
-The default pin map is in `firmware/arduino/maze_bot.ino`.
+The maze controller uses a finite-state machine and prioritizes the left side:
 
-| Arduino | TB6612FNG / sensor |
-| --- | --- |
-| D4, D7 | AIN1, AIN2 (left motor direction) |
-| D5 (PWM) | PWMA (left motor speed) |
-| D8, D12 | BIN1, BIN2 (right motor direction) |
-| D6 (PWM) | PWMB (right motor speed) |
-| D9 | STBY |
-| A0, A1, A2 | Left, center, right sensor outputs |
-| GND | Driver GND and sensor GND |
+1. Detect and confirm a left-side opening, move into it, then make a calibrated left turn.
+2. When the front is blocked, stop and settle before checking the left side.
+3. If left is blocked, turn right and take fresh ultrasonic readings.
+4. If the right turn also leads to a blocked path, perform a U-turn.
+5. Enter the new corridor and temporarily suppress repeated opening detections.
 
-Connect the motor battery to `VM` on the driver and a regulated logic supply to `VCC`. Keep grounds common. Verify motor polarity with wheels raised before running on a track.
+The front distance is filtered using the median of three ultrasonic samples. The left IR opening is time-confirmed. Turns are calibrated by time because this build does not use wheel encoders.
 
-## Build and tune
+**Algorithm scope:** local left-priority wall following. This firmware does not implement Flood Fill, global maze mapping, or shortest-path planning.
 
-1. Assemble the chassis and position the sensor bar ahead of the wheel axle.
-2. Wire the controller and driver using the table above.
-3. Open `firmware/arduino/maze_bot.ino` in Arduino IDE, select the board and port, and upload.
-4. Open Serial Monitor at **115200 baud**. Move each sensor over the dark line and light surface. The values should separate clearly.
-5. Set `LINE_THRESHOLD` to a value between the measured dark and light readings. If your sensors report lower values on dark, set `DARK_IS_HIGH` to `false`.
-6. Start with `BASE_SPEED` around 90 and tune `KP`, `KI`, and `KD` on a simple straight track.
-7. Tune `TURN_MS` on a right-angle junction. The robot assumes intersections have a visible branch on the corresponding side sensor.
+### Line following — four sensors + PID
 
-The firmware uses a timing-based turn and then reacquires the line. Surface, wheel, battery, and sensor differences affect the needed speed and timing. Test at low speed and keep a hand near the power switch.
+The line follower reads four digital IR channels arranged across the robot. The firmware estimates the line's lateral position using the active sensor positions, calculates PID correction, and adjusts the two motor commands differentially.
 
-## Maze rule and limitations
+It also includes speed reduction as line error increases, recovery rotation toward the last known line direction when the line is lost, and finish-square detection when all four sensors detect black for the configured confirmation interval, followed by a short forward movement into the finish area.
 
-At a detected junction, the robot prefers **left → straight → right → U-turn**. This is a left-hand rule for connected line mazes whose branches can be sensed by the three-sensor bar. It does not guarantee the shortest route, identify a destination, or solve loops in every maze. Use walls or a larger sensor array plus a mapping algorithm for cell mazes with no continuous guide line.
+Default PID tuning values in the source are **Kp = 4.0, Ki = 0.0, Kd = 25.0**. They are adjustable starting values, not measured performance claims.
 
-See [the decision flow](docs/algorithm.svg) and [the example track](examples/line_maze.txt).
+## Physical build and design
 
-## Repository layout
+<p align="center">
+  <img src="assets/images/project-gallery.jpg" alt="Physical MazeBot prototype, SolidWorks CAD view, electronics and calibration dashboard" width="100%">
+</p>
 
-```text
-MC-MazeBot/
-├── cad/                 OpenSCAD chassis source
-├── docs/                Wiring and algorithm diagrams
-├── examples/            Example line-maze layout
-└── firmware/arduino/     Arduino firmware
+The robot uses a custom printed chassis with a two-wheel drive layout, front sensing, and a 2-cell battery holder. The gallery combines real prototype photography with CAD, electronics, and dashboard evidence.
+
+The cover is a presentation visual based on the physical robot; it is not a photograph of a competition run.
+
+## Firmware and calibration
+
+The actual ESP32-S3 firmware source is available in [the PlatformIO source bundle](firmware/MC-MazeBot-ESP32S3-source.zip). It contains `src/main.cpp`, `src/web_page.h`, and `platformio.ini`.
+
+Build from the extracted source folder:
+
+```bash
+pio run
 ```
 
-## License
+Upload and open the serial monitor:
 
-Released under the MIT License. See [LICENSE](LICENSE).
+```bash
+pio run -t upload
+pio device monitor
+```
+
+Serial monitor speed: **115200 baud**.
+
+### Calibration dashboard
+
+The firmware can host a local Wi-Fi calibration page at `http://192.168.4.1` when training mode is enabled. The dashboard exposes sensor readings, line-error plotting, PID and maze parameters, motor tests, and parameter save/reload through ESP32 Preferences.
+
+The supplied source sets `COMPETITION_MODE = true`, which disables Wi-Fi. Keep that setting enabled for the competition configuration. Change the development access-point password before enabling the dashboard outside a private test environment.
+
+See the [firmware pin map](docs/pin-map.md), [control logic](docs/control-logic.md), and [hardware notes](docs/hardware-notes.md).
+
+## Mechanical CAD files
+
+The supplied design package includes individual SolidWorks part models for the ESP32-S3 module, L298N driver, ultrasonic and IR sensors, TT motor, wheel, 2-cell battery holder, and power switch.
+
+The editable native `.SLDPRT` files and a complete `.SLDASM` assembly are not included in this repository revision yet. The gallery provides visual references to the CAD work. See [CAD notes](hardware/cad/README.md).
+
+## Competition status and limitations
+
+The team has completed its competition participation. No race video or verified timing/ranking measurements are currently available here, so no score, time, or placement is claimed. A competition video can be added when available.
+
+Timed turns are sensitive to battery voltage, motor variation, traction, and calibration. The project is presented as a working prototype, not as a globally mapping or shortest-path maze solver.
+
+---
+
+**Team MC · Robotics & Embedded Systems**
