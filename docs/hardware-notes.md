@@ -1,5 +1,7 @@
 # Hardware Notes
 
+> **Source verification pending:** The repository's firmware archive is incomplete and cannot be extracted. These component descriptions and electrical notes are retained from the existing project documentation; verify them against the actual modules and wiring before connecting power.
+
 ## Main hardware
 
 - ESP32-S3 development board.

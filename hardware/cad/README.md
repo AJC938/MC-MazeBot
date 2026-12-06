@@ -12,4 +12,4 @@ The supplied CAD package contains individual part models for:
 - Two-cell 18650 battery holder
 - ON/OFF switch
 
-The source package did not include the complete robot assembly (`.SLDASM`) or STEP exports. The images in `assets/images/` provide visual references to the SolidWorks design; they are not editable assembly files.
+No native SolidWorks part or assembly files (`.SLDPRT` / `.SLDASM`) or STEP exports were available in the repository or workspace during this audit. The low-resolution [isometric CAD image](../../assets/images/cad-isometric-view.jpg) is a visual reference only; it is not an editable CAD file. A separate CAD side-view image was also unavailable.

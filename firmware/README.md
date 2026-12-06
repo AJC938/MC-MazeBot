@@ -1,22 +1,17 @@
-# ESP32-S3 Firmware
+# Firmware source status
 
-Download [MC-MazeBot-ESP32S3-source.zip](MC-MazeBot-ESP32S3-source.zip). The archive contains:
+The repository currently contains `MC-MazeBot-ESP32S3-source.zip`, but it is truncated and cannot be extracted. Its first ZIP entry declares a 10,522-byte compressed payload; the entire file is only 7,498 bytes, and the central directory/end record is missing. Standard ZIP readers report an invalid archive.
 
-- `platformio.ini` — ESP32-S3 PlatformIO target configuration
-- `src/main.cpp` — maze navigation, line following, sensor acquisition and motor control
-- `src/web_page.h` — embedded local calibration dashboard
+As a result, `src/main.cpp`, `src/web_page.h`, and `platformio.ini` are not available for review from this copy. The README and documentation describe the intended source package, not files verified in the current archive. The project cannot be built until the original complete PlatformIO archive is restored.
 
-Extract the archive into a working folder, open it in VS Code with PlatformIO, and build:
+## Build workflow after the source archive is restored
+
+Extract the complete project, open its root folder in VS Code with PlatformIO, and run:
 
 ```bash
 pio run
-```
-
-Upload and monitor:
-
-```bash
 pio run -t upload
 pio device monitor
 ```
 
-Serial monitor speed: **115200 baud**.
+Serial monitor speed was previously documented as 115200 baud; confirm it in the restored firmware before use.

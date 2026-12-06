@@ -1,6 +1,8 @@
 # Control Logic
 
-The ESP32-S3 firmware uses a finite-state machine. Maze navigation and line following are separate operating modes.
+> **Source verification pending:** The current firmware archive is truncated, so the implementation could not be compared with these previously documented behaviors. Treat this page as a record of the existing project notes until the original source is restored.
+
+The project documentation describes the ESP32-S3 firmware as a finite-state machine. Maze navigation and line following are separate operating modes.
 
 ## Maze navigation
 

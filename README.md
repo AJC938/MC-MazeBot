@@ -1,99 +1,86 @@
-# MC MazeBot — Autonomous Maze & Line-Following Robot
-
 <p align="center">
-  <img src="assets/images/cover.jpg" alt="Team MC MazeBot project cover" width="100%">
+  <img src="assets/images/cover.jpg" alt="MC MazeBot project cover featuring a photograph of the prototype electronics" width="100%">
 </p>
 
-**Team:** MC · **Category:** Robotics & Embedded Systems · **Controller:** ESP32-S3
+# MC | MazeBot
 
-MC MazeBot is a custom two-wheel differential-drive robot designed and assembled for a university robotics competition. It combines a 3D-printed mechanical body, ESP32-S3 embedded control, infrared and ultrasonic sensing, two DC drive motors, autonomous navigation, and a local browser-based calibration dashboard.
+*Autonomous Maze & Line-Following Robot*
 
-The firmware supports two separate modes: **maze navigation** using left-priority wall-following logic, and **line following** using a four-channel IR array with PID control.
+Team MC's two-wheel robotics project combines maze navigation, line following, embedded motor control, and a local calibration dashboard. This repository documents the physical prototype and the firmware package currently published here.
 
-## Robot at a glance
+> **Firmware audit status:** `firmware/MC-MazeBot-ESP32S3-source.zip` is truncated and cannot be opened as a ZIP archive. The documentation below reflects the project notes already in this repository and the supplied project brief. Pin assignments, parameter defaults, and implementation details have not been independently checked against firmware source in this revision. See [firmware status](firmware/README.md).
 
-| Subsystem | Implementation |
-|---|---|
-| Main controller | ESP32-S3 development board |
+## Physical robot gallery
+
+The available standalone photograph shows the electronics mounted in the prototype. It is a small 220 × 214 px source, so fine wiring detail is limited.
+
+<p align="center">
+  <img src="assets/images/electronics-layout.jpg" alt="Top-down close-up photograph of the MazeBot prototype electronics, wiring, and printed body" width="48%">
+</p>
+
+The repository also contains a low-resolution [project preview composite](assets/images/project-gallery.jpg). It is included as an additional reference; it is not a substitute for individual robot views. No original full-resolution front/top or side photographs were available in the workspace for this audit.
+
+## Project overview and objectives
+
+MazeBot is documented as a differential-drive robot for two tasks: navigating a wall maze with left-priority decisions and following a line with a four-channel infrared array. The project also includes a browser-based dashboard intended for local sensor and controller calibration.
+
+The design objective is to combine sensing, motion control, mechanical packaging, and calibration in a compact student-built robot. No verified run time, accuracy, placement, or other performance result is published here.
+
+## Main hardware components
+
+The project brief and existing repository documentation identify these components:
+
+| Subsystem | Documented hardware |
+| --- | --- |
+| Controller | ESP32-S3 development board |
 | Motor driver | L298N dual H-bridge |
 | Drive | Two TT DC geared motors and wheels |
-| Maze sensing | Front HC-SR04 ultrasonic sensor + left-side digital IR sensor |
-| Line sensing | Four-channel digital IR array (YL-70) |
-| Battery | Two 18650 cells in series (2S) |
-| Mechanical design | Custom 3D-printed chassis and battery holder; SolidWorks design work |
-| Firmware | C++ · Arduino framework · PlatformIO |
+| Maze sensing | Front HC-SR04 ultrasonic sensor and separate left-side IR sensor |
+| Line sensing | Four-channel digital IR array |
+| Power | Two 18650 cells in series (2S) |
+| Chassis | Custom 3D-printed robot body and battery holder |
 
-## Navigation modes
+These are project-record details; the damaged firmware package prevents source-level confirmation of the pin configuration and active sensor polarity.
 
-### Maze navigation — left-priority wall following
+## Mechanical design and SolidWorks references
 
-The maze controller uses a finite-state machine and prioritizes the left side:
+The project notes describe a custom printed body and battery holder designed in SolidWorks. The available [isometric CAD preview](assets/images/cad-isometric-view.jpg) is a low-resolution reference image, not an editable model.
 
-1. Detect and confirm a left-side opening, move into it, then make a calibrated left turn.
-2. When the front is blocked, stop and settle before checking the left side.
-3. If left is blocked, turn right and take fresh ultrasonic readings.
-4. If the right turn also leads to a blocked path, perform a U-turn.
-5. Enter the new corridor and temporarily suppress repeated opening detections.
+No native SolidWorks parts or assemblies, CAD side-view image, or higher-resolution CAD screenshot were available in the repository or workspace during this audit. See [CAD notes](hardware/cad/README.md).
 
-Front distance is filtered using the median of three ultrasonic samples. The left IR opening is time-confirmed. Turns are calibrated by time because this build does not use wheel encoders.
+## System architecture
 
-**Algorithm scope:** local left-priority wall following. This firmware does not implement Flood Fill, global maze mapping, or shortest-path planning.
+The following diagram summarizes the subsystem relationships described in the project notes. It does not replace a source-verified pin-level schematic.
 
-### Line following — four sensors + PID
+![MazeBot system architecture showing IR and ultrasonic sensing, ESP32-S3 control, L298N motor drive, 2S battery, and the training dashboard](docs/system-architecture.svg)
 
-The line follower reads four digital IR channels arranged across the robot. The firmware estimates the line's lateral position from the active sensor positions, calculates PID correction, and adjusts the two motor commands differentially.
+## Maze navigation
 
-It also reduces speed as line error increases, searches toward the last known line direction when the line is lost, and detects the finish square when all four sensors detect black for the configured confirmation interval.
+Existing project notes describe a local, left-priority wall-following state machine. They describe a left-side IR sensor for opening detection and a front ultrasonic sensor for checking the corridor. The notes do not describe global maze mapping, Flood Fill, or shortest-path planning.
 
-Default PID values are **Kp = 4.0, Ki = 0.0, Kd = 25.0**. These are firmware defaults, not measured performance claims.
+Because the firmware source archive is unreadable, these behavior details have not been rechecked against the implementation in this audit. See [control logic notes](docs/control-logic.md).
 
-## Physical build and design
+## Line following and PID control
 
-<p align="center">
-  <img src="assets/images/project-gallery.jpg" alt="MC MazeBot physical prototype and SolidWorks design gallery" width="100%">
-</p>
+The repository describes a four-channel IR line follower with PID correction and differential motor commands. The documented controller also includes line-loss recovery and finish-square handling. The exact channel arrangement, constants, and behavior remain unverified until a valid firmware source archive is available.
 
-### CAD design
+## Calibration dashboard
 
-![SolidWorks CAD isometric view](assets/images/cad-isometric-view.jpg)
+The available [dashboard screenshot](assets/images/calibration-dashboard.jpg) is a low-resolution mobile capture; its displayed values have not been altered. Existing project notes describe a local ESP32-S3 dashboard for training/calibration mode and state that it is available only when the firmware configuration enables it. The current configuration could not be checked because the firmware archive is damaged.
 
-### Electronics layout
+## Firmware structure and build
 
-![ESP32-S3, L298N and sensor wiring layout](assets/images/electronics-layout.jpg)
+The repository includes a firmware archive and a [firmware README](firmware/README.md), but the archive is incomplete: its first file header declares 10,522 compressed bytes while the entire archive is 7,498 bytes, and the ZIP directory/end record is absent. Extraction fails, so the source files and `platformio.ini` cannot be inspected and a PlatformIO build cannot be verified.
 
-### Calibration interface
+Please replace the archive with the original, complete ESP32-S3 PlatformIO project before relying on this documentation for firmware setup or operation. No firmware logic has been changed in this audit.
 
-![Local robot calibration dashboard](assets/images/calibration-dashboard.jpg)
+## Pin mapping and wiring
 
-The calibration dashboard can be served by the ESP32-S3 at `http://192.168.4.1` when training mode is enabled. It exposes sensor readings, line-error plotting, PID and maze parameters, and parameter save/reload through ESP32 Preferences.
+See [the existing pin map](docs/pin-map.md) and [hardware notes](docs/hardware-notes.md). The pin table is retained from repository documentation but is explicitly marked unverified; do not use it as a wiring authority until it can be checked against a valid firmware source package and the assembled robot.
 
-The supplied firmware sets `COMPETITION_MODE = true`, which disables Wi-Fi. Change the development access-point password before enabling the dashboard outside a private test environment.
+## Competition participation and limitations
 
-## Firmware
-
-The ESP32-S3 PlatformIO source package is available at [firmware/MC-MazeBot-ESP32S3-source.zip](firmware/MC-MazeBot-ESP32S3-source.zip). It contains `src/main.cpp`, `src/web_page.h`, and `platformio.ini`.
-
-Extract it into a working folder and run:
-
-```bash
-pio run
-pio run -t upload
-pio device monitor
-```
-
-Serial monitor speed: **115200 baud**.
-
-See the [firmware pin map](docs/pin-map.md), [control logic](docs/control-logic.md), and [hardware notes](docs/hardware-notes.md).
-
-## CAD files
-
-The original design work includes individual SolidWorks parts for the ESP32-S3 module, L298N driver, ultrasonic and IR sensors, TT motor, wheel, 2-cell battery holder, and power switch. The native `.SLDPRT` parts and complete `.SLDASM` assembly are not included in this revision; the images above are visual references, not editable CAD files.
-
-## Competition status
-
-The team has completed its competition participation. No race video or verified timing/ranking data is currently available, so no score, time, or placement is claimed. Competition footage can be added later.
-
-Timed turns are sensitive to battery voltage, motor variation, traction, and calibration. This is a working prototype using local wall-following logic, not a globally mapping or shortest-path maze solver.
+Competition details, results, and measured performance data were not available for verification. This README makes no claim about rankings or performance. The design notes describe timed turns and local wall-following behavior; any timed motion is sensitive to battery state, motor variation, traction, and calibration.
 
 ---
 

@@ -1,6 +1,6 @@
 # Firmware Pin Map
 
-The following assignments are read from the supplied `src/main.cpp`. Verify them against the final physical wiring before changing connections.
+> **Unverified:** The firmware ZIP currently in the repository is truncated and cannot be extracted. The assignments below are retained from the previous project documentation; they have not been checked against `src/main.cpp` in the current revision. Do not use this table as the wiring authority until the complete source is restored and checked against the assembled robot.
 
 | Signal | ESP32-S3 GPIO | Notes |
 |---|---:|---|
