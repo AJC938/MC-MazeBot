@@ -1,0 +1,15 @@
+Example line-maze topology (not to scale)
+
+    +---+---+---+
+    |   |       |
+S---+   +---+   +---F
+            |   |
+        +---+   +---+
+        |
+        +-----------+
+
+Track convention for the firmware:
+- A dark, continuous line marks the route.
+- Junctions should be wide enough for the side sensor to see a branch.
+- Use smooth turns and a high-contrast matte surface.
+- Start at S and place F at the desired destination; the firmware does not detect F.

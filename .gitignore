@@ -1,0 +1,15 @@
+# Arduino build output
+build/
+*.elf
+*.hex
+*.map
+
+# OpenSCAD temporary exports
+*.stl
+*.3mf
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
