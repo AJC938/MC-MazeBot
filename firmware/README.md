@@ -1,12 +1,17 @@
-# Firmware source status
+# ESP32-S3 firmware
 
-The repository currently contains `MC-MazeBot-ESP32S3-source.zip`, but it is truncated and cannot be extracted. Its first ZIP entry declares a 10,522-byte compressed payload; the entire file is only 7,498 bytes, and the central directory/end record is missing. Standard ZIP readers report an invalid archive.
+The PlatformIO project in this directory contains the source used for maze navigation, line following, motor control, sensor reading, and the embedded Arabic calibration page.
 
-As a result, `src/main.cpp`, `src/web_page.h`, and `platformio.ini` are not available for review from this copy. The README and documentation describe the intended source package, not files verified in the current archive. The project cannot be built until the original complete PlatformIO archive is restored.
+| File | Purpose |
+| --- | --- |
+| `platformio.ini` | ESP32-S3 DevKitC-1 target and Arduino framework settings |
+| `src/main.cpp` | GPIO configuration, parameter defaults, maze state machine, line PID, Wi-Fi mode, and web API |
+| `src/web_page.h` | Embedded Arabic right-to-left calibration dashboard |
+| `MC-MazeBot-ESP32S3-source.zip` | Portable archive of the same project files |
 
-## Build workflow after the source archive is restored
+## Build and upload
 
-Extract the complete project, open its root folder in VS Code with PlatformIO, and run:
+Install PlatformIO Core, then run from this directory:
 
 ```bash
 pio run
@@ -14,4 +19,12 @@ pio run -t upload
 pio device monitor
 ```
 
-Serial monitor speed was previously documented as 115200 baud; confirm it in the restored firmware before use.
+The serial monitor is configured for **115200 baud**. The PlatformIO environment uses `espressif32`, board `esp32-s3-devkitc-1`, and the Arduino framework.
+
+Build check: `pio run` completed successfully for `esp32-s3-devkitc-1` with PlatformIO Core 6.2.0.
+
+## Training dashboard
+
+`COMPETITION_MODE` is `true` by default, so Wi-Fi and the web server are disabled. Set it to `false` for training to start the `MazeBot` access point and serve the page at `http://192.168.4.1`. Change the source's default access-point password before enabling training on shared hardware.
+
+The dashboard can read live status, change parameters, run motor tests, restore defaults, and save/reload values through ESP32 Preferences. The current source keeps maze and line-following modes separate.

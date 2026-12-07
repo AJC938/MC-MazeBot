@@ -1,8 +1,10 @@
-# Arduino build output
+# PlatformIO and Arduino build output
 build/
+.pio/
 *.elf
 *.hex
 *.map
+*.bin
 
 # OpenSCAD temporary exports
 *.stl

@@ -1,7 +1,5 @@
 # Hardware Notes
 
-> **Source verification pending:** The repository's firmware archive is incomplete and cannot be extracted. These component descriptions and electrical notes are retained from the existing project documentation; verify them against the actual modules and wiring before connecting power.
-
 ## Main hardware
 
 - ESP32-S3 development board.
@@ -12,6 +10,8 @@
 - Four-channel digital IR array (YL-70) for line following.
 - Two 18650 cells connected in series (2S).
 - Custom 3D-printed chassis and battery holder.
+
+The ESP32-S3 pin assignments are listed in the [firmware pin map](pin-map.md). The YL-70 channels are read as digital inputs in left-to-right order when viewed from behind the robot.
 
 ## Electrical cautions
 
